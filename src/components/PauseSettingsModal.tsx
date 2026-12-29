@@ -104,6 +104,23 @@ export const PauseSettingsModal: React.FC<PauseSettingsModalProps> = ({
 
             <View style={styles.divider} />
 
+            <View style={styles.settingRow}>
+              <View style={{ flex: 1, paddingRight: 10 }}>
+                <Text style={styles.settingTitle}>Бесконечный поток волн</Text>
+                <Text style={styles.settingDesc}>
+                  Автоматический старт следующей волны после короткой передышки
+                </Text>
+              </View>
+              <Switch
+                value={settings.autoWaveFlow}
+                onValueChange={(v) => toggleSetting('autoWaveFlow', v)}
+                trackColor={{ false: '#27272A', true: COLORS.accentCyan }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
+
+            <View style={styles.divider} />
+
             <View style={styles.sensitivityCol}>
               <Text style={styles.settingTitle}>Чувствительность джойстика</Text>
               <View style={styles.sensBtnsRow}>

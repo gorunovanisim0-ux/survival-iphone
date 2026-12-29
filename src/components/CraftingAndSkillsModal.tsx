@@ -73,7 +73,7 @@ export const CraftingAndSkillsModal: React.FC<CraftingAndSkillsModalProps> = ({
   };
 
   const nextBaseStageDef =
-    baseStage < 3 ? BASE_STAGES[(baseStage + 1) as BaseStageId] : null;
+    baseStage < 4 ? BASE_STAGES[(baseStage + 1) as BaseStageId] : null;
   const currentBaseDef = BASE_STAGES[baseStage];
   const turretUpgradeCostCash = 320 + turretUpgradeLevel * 220;
   const turretUpgradeCostScrap = 40 + turretUpgradeLevel * 28;
@@ -489,10 +489,10 @@ export const CraftingAndSkillsModal: React.FC<CraftingAndSkillsModalProps> = ({
                 ) : (
                   <View style={styles.itemCard}>
                     <Text style={styles.itemTitle}>
-                      Военная деревня полностью возведена
+                      Цитадель Рубежа полностью возведена
                     </Text>
                     <Text style={styles.itemDesc}>
-                      Достигнут максимальный уровень фортификации базы и защитного периметра.
+                      Максимальный уровень базы достигнут. Продолжайте бесконечно усиливать калибр гарнизона, оружие и навыки!
                     </Text>
                   </View>
                 )}

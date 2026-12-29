@@ -330,13 +330,23 @@ export const BaseStageIconSvg: React.FC<{ stage: BaseStageId }> = React.memo(
             <Polygon points="13,13 24,7 35,13" fill="#38BDF8" />
           </G>
         )}
-        {stage >= 2 && (
+        {stage === 2 || stage === 3 ? (
           <G>
             {/* Fortified Compound & Auto-Turrets */}
             <Rect x={8} y={24} width={32} height={14} rx={2} fill="#334155" stroke="#94A3B8" strokeWidth={1.5} />
             <Rect x={17} y={12} width={14} height={14} rx={2} fill="#0F172A" stroke="#38BDF8" strokeWidth={1.8} />
             <Circle cx={12} cy={21} r={3.5} fill="#F59E0B" />
             <Circle cx={36} cy={21} r={3.5} fill="#F59E0B" />
+          </G>
+        ) : null}
+        {stage >= 4 && (
+          <G>
+            {/* Citadel Spire & Dual Pulse Turrets */}
+            <Circle cx={24} cy={24} r={18} fill="none" stroke="#818CF8" strokeWidth={1.5} strokeDasharray="4 3" />
+            <Rect x={9} y={24} width={30} height={13} rx={2.5} fill="#1E293B" stroke="#818CF8" strokeWidth={1.6} />
+            <Polygon points="15,24 24,9 33,24" fill="#4F46E5" stroke="#E0E7FF" strokeWidth={1.5} />
+            <Circle cx={12} cy={20} r={3.5} fill="#38BDF8" />
+            <Circle cx={36} cy={20} r={3.5} fill="#38BDF8" />
           </G>
         )}
       </Svg>

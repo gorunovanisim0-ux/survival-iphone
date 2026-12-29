@@ -19,6 +19,8 @@ interface MainMenuOverlayProps {
   visible: boolean;
   hasActiveSave: boolean;
   wave: number;
+  bestWave: number;
+  eventsCompleted: number;
   cash: number;
   scrap: number;
   totalKills: number;
@@ -35,6 +37,8 @@ export const MainMenuOverlay: React.FC<MainMenuOverlayProps> = ({
   visible,
   hasActiveSave,
   wave,
+  bestWave,
+  eventsCompleted,
   cash,
   scrap,
   totalKills,
@@ -111,14 +115,20 @@ export const MainMenuOverlay: React.FC<MainMenuOverlayProps> = ({
 
           <View style={styles.statsGrid}>
             <View style={styles.statCell}>
+              <Text style={styles.statLabel}>Рекордная волна</Text>
+              <Text style={styles.statValue}>Волна {Math.max(wave, bestWave)}</Text>
+            </View>
+            <View style={styles.statCell}>
               <Text style={styles.statLabel}>Ресурсы</Text>
               <Text style={styles.statValue}>
                 {cash} мон. · {scrap} дет.
               </Text>
             </View>
             <View style={styles.statCell}>
-              <Text style={styles.statLabel}>Ликвидировано целей</Text>
-              <Text style={styles.statValue}>{totalKills}</Text>
+              <Text style={styles.statLabel}>Ликвидировано · События</Text>
+              <Text style={styles.statValue}>
+                {totalKills} · {eventsCompleted}
+              </Text>
             </View>
           </View>
         </View>

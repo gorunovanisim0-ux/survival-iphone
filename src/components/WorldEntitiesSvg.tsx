@@ -21,10 +21,21 @@ interface SurvivorSvgProps {
   isFiring: boolean;
   weaponId: WeaponId;
   armorLevel: number;
+  isOverdrive?: boolean;
+  isDashing?: boolean;
 }
 
 export const SurvivorSvg: React.FC<SurvivorSvgProps> = React.memo(
-  ({ aimAngleDeg, walkPhase, isMoving, isFiring, weaponId, armorLevel }) => {
+  ({
+    aimAngleDeg,
+    walkPhase,
+    isMoving,
+    isFiring,
+    weaponId,
+    armorLevel,
+    isOverdrive = false,
+    isDashing = false,
+  }) => {
     const size = 86;
     const cx = size / 2;
 
@@ -43,13 +54,13 @@ export const SurvivorSvg: React.FC<SurvivorSvgProps> = React.memo(
     const recoil = isFiring ? -3.5 : 0;
 
     const vestColor =
-      armorLevel >= 5
+      armorLevel >= 6
         ? '#1D4ED8'
         : armorLevel >= 2
         ? '#334155'
         : '#4D6B3C';
     const helmetColor =
-      armorLevel >= 5
+      armorLevel >= 6
         ? '#2563EB'
         : armorLevel >= 2
         ? '#475569'
@@ -57,6 +68,29 @@ export const SurvivorSvg: React.FC<SurvivorSvgProps> = React.memo(
 
     return (
       <Svg width={size} height={size} viewBox="0 0 86 86">
+        {/* Overdrive / Dash Aura Ring */}
+        {isOverdrive && (
+          <Circle
+            cx={cx}
+            cy={44}
+            r={30}
+            fill="rgba(245, 158, 11, 0.16)"
+            stroke="#F59E0B"
+            strokeWidth={2}
+            strokeDasharray="6 4"
+          />
+        )}
+        {isDashing && (
+          <Circle
+            cx={cx}
+            cy={44}
+            r={27}
+            fill="rgba(56, 189, 248, 0.22)"
+            stroke="#38BDF8"
+            strokeWidth={2}
+          />
+        )}
+
         {/* Crisp Ground Drop Shadow matching the painted map style */}
         <Ellipse cx={cx} cy={69} rx={16} ry={6} fill="rgba(10, 18, 12, 0.55)" />
 
@@ -145,7 +179,6 @@ export const SurvivorSvg: React.FC<SurvivorSvgProps> = React.memo(
               stroke="#111827"
               strokeWidth={1.8}
             />
-            {/* Tactical Chest Pouches & Belt */}
             <Rect
               x={35}
               y={38}
@@ -178,14 +211,12 @@ export const SurvivorSvg: React.FC<SurvivorSvgProps> = React.memo(
               stroke="#111827"
               strokeWidth={1.8}
             />
-            {/* Tactical Scarf / Mask */}
             <Path
               d="M32.5,24 Q42,27.5 51.5,24 L50.5,31.5 Q42,34.5 33.5,31.5 Z"
               fill="#1E293B"
               stroke="#111827"
               strokeWidth={1.5}
             />
-            {/* Glowing Tactical Goggles */}
             <Rect
               x={39}
               y={18.5}
@@ -196,16 +227,22 @@ export const SurvivorSvg: React.FC<SurvivorSvgProps> = React.memo(
               stroke="#111827"
               strokeWidth={1.5}
             />
-            <Rect x={41} y={20} width={9} height={3} rx={1} fill="#38BDF8" />
+            <Rect
+              x={41}
+              y={20}
+              width={9}
+              height={3}
+              rx={1}
+              fill={isOverdrive ? '#F59E0B' : '#38BDF8'}
+            />
 
-            {/* Stylized Combat Helmet */}
+            {/* Combat Helmet */}
             <Path
               d="M30.5,21 C30.5,10.5 53.5,10.5 53.5,21 L54.5,22.5 L29.5,22.5 Z"
               fill={helmetColor}
               stroke="#111827"
               strokeWidth={1.8}
             />
-            {/* Helmet Highlight & Strap */}
             <Path
               d="M34,16 Q42,13 49,16"
               fill="none"
@@ -217,7 +254,6 @@ export const SurvivorSvg: React.FC<SurvivorSvgProps> = React.memo(
             {/* Pivoting Arms & Weapon */}
             <G rotation={localAimDeg} origin="42, 41">
               <G transform={`translate(${recoil}, 0)`}>
-                {/* Shoulder & Arm */}
                 <Rect
                   x={36}
                   y={38}
@@ -466,7 +502,6 @@ export const SurvivorSvg: React.FC<SurvivorSvgProps> = React.memo(
                   </G>
                 )}
 
-                {/* Hand gripping forend */}
                 <Circle
                   cx={51}
                   cy={40.5}
@@ -476,7 +511,6 @@ export const SurvivorSvg: React.FC<SurvivorSvgProps> = React.memo(
                   strokeWidth={1.3}
                 />
 
-                {/* Bright Cartoon/Tactical Muzzle Flash */}
                 {isFiring && (
                   <Polygon
                     points="74,37 85,31 80,37 86,38 80,40 84,45"
@@ -499,15 +533,20 @@ interface ZombieSvgProps {
   angleDeg: number;
   walkPhase: number;
   hitFlash: boolean;
+  isBounty?: boolean;
 }
 
 export const ZombieSvg: React.FC<ZombieSvgProps> = React.memo(
-  ({ type, angleDeg, walkPhase, hitFlash }) => {
+  ({ type, angleDeg, walkPhase, hitFlash, isBounty = false }) => {
     const scale =
       type === 'boss'
-        ? 1.48
+        ? 1.5
         : type === 'armored'
-        ? 1.16
+        ? 1.18
+        : type === 'exploder'
+        ? 1.12
+        : type === 'spitter'
+        ? 1.02
         : type === 'runner'
         ? 0.94
         : 1;
@@ -532,6 +571,14 @@ export const ZombieSvg: React.FC<ZombieSvgProps> = React.memo(
       skinColor = '#65A30D';
       coatColor = '#334155';
       eyeColor = '#F59E0B';
+    } else if (type === 'spitter') {
+      skinColor = '#10B981';
+      coatColor = '#064E3B';
+      eyeColor = '#A3E635';
+    } else if (type === 'exploder') {
+      skinColor = '#F97316';
+      coatColor = '#7C2D12';
+      eyeColor = '#FEF08A';
     } else if (type === 'boss') {
       skinColor = '#7E22CE';
       coatColor = '#31104B';
@@ -546,6 +593,29 @@ export const ZombieSvg: React.FC<ZombieSvgProps> = React.memo(
 
     return (
       <Svg width={size} height={size} viewBox="0 0 70 70">
+        {isBounty && (
+          <Circle
+            cx={35}
+            cy={38}
+            r={28}
+            fill="rgba(245, 158, 11, 0.14)"
+            stroke="#F59E0B"
+            strokeWidth={2.2}
+            strokeDasharray="6 4"
+          />
+        )}
+
+        {type === 'exploder' && !hitFlash && (
+          <Circle
+            cx={35}
+            cy={36}
+            r={22}
+            fill="rgba(249, 115, 22, 0.22)"
+            stroke="#FB923C"
+            strokeWidth={1.6}
+          />
+        )}
+
         <Ellipse cx={35} cy={58} rx={14} ry={5} fill="rgba(10, 18, 12, 0.52)" />
 
         <G
@@ -553,7 +623,6 @@ export const ZombieSvg: React.FC<ZombieSvgProps> = React.memo(
             facingLeft ? 'translate(70, 0) scale(-1, 1)' : undefined
           }
         >
-          {/* Shambling Boots */}
           <Rect
             x={28 - legSwing}
             y={44}
@@ -576,7 +645,6 @@ export const ZombieSvg: React.FC<ZombieSvgProps> = React.memo(
           />
 
           <G transform={`translate(0, ${-bodyBob})`}>
-            {/* Back Zombie Arm */}
             <Path
               d={`M36,29 L53,${26 + armBob} L53,${31 + armBob} L36,34 Z`}
               fill={skinColor}
@@ -584,7 +652,6 @@ export const ZombieSvg: React.FC<ZombieSvgProps> = React.memo(
               strokeWidth={1.5}
             />
 
-            {/* Hunched Torso */}
             <Polygon
               points="25,27 43,26 45,46 24,46"
               fill={coatColor}
@@ -592,7 +659,6 @@ export const ZombieSvg: React.FC<ZombieSvgProps> = React.memo(
               strokeWidth={1.8}
             />
 
-            {/* Armored Riot Plate */}
             {(type === 'armored' || type === 'boss') && (
               <Rect
                 x={28}
@@ -606,7 +672,32 @@ export const ZombieSvg: React.FC<ZombieSvgProps> = React.memo(
               />
             )}
 
-            {/* Zombie Head */}
+            {/* Glowing Volatile Sac on Exploder */}
+            {type === 'exploder' && (
+              <Circle
+                cx={34}
+                cy={35}
+                r={7}
+                fill="#FDE047"
+                stroke="#EA580C"
+                strokeWidth={2}
+              />
+            )}
+
+            {/* Acid Tank on Spitter */}
+            {type === 'spitter' && (
+              <Rect
+                x={22}
+                y={27}
+                width={8}
+                height={14}
+                rx={3.5}
+                fill="#A3E635"
+                stroke="#111827"
+                strokeWidth={1.4}
+              />
+            )}
+
             <Circle
               cx={37}
               cy={18}
@@ -624,16 +715,15 @@ export const ZombieSvg: React.FC<ZombieSvgProps> = React.memo(
                 strokeWidth={1.6}
               />
             )}
-            {type === 'boss' && (
+            {(type === 'boss' || isBounty) && (
               <Polygon
                 points="28,12 33,3 37,11 42,3 45,12"
-                fill="#F43F5E"
+                fill={isBounty ? '#F59E0B' : '#F43F5E'}
                 stroke="#111827"
                 strokeWidth={1.4}
               />
             )}
 
-            {/* Glowing Eyes & Mouth */}
             <Circle cx={40} cy={17} r={2.3} fill={eyeColor} />
             <Circle cx={44.5} cy={17} r={2} fill={eyeColor} />
             <Rect
@@ -645,7 +735,6 @@ export const ZombieSvg: React.FC<ZombieSvgProps> = React.memo(
               fill="#111827"
             />
 
-            {/* Front Zombie Arm */}
             <Path
               d={`M32,31 L51,${31 - armBob} L51,${36 - armBob} L32,37 Z`}
               fill={skinColor}
@@ -663,10 +752,16 @@ interface BaseCompoundSvgProps {
   baseStage: BaseStageId;
   turretAngleDeg: number;
   playerInSafeZone: boolean;
+  isOvercharged?: boolean;
 }
 
 export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
-  ({ baseStage, turretAngleDeg, playerInSafeZone }) => {
+  ({
+    baseStage,
+    turretAngleDeg,
+    playerInSafeZone,
+    isOvercharged = false,
+  }) => {
     const stageDef = BASE_STAGES[baseStage] || BASE_STAGES[0];
     const safeR = stageDef.safeRadius;
     const boxSize = 520;
@@ -681,7 +776,7 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
             [-84, -84],
             [84, 84],
           ]
-        : baseStage === 3
+        : baseStage >= 3
         ? [
             [-115, -115],
             [115, -115],
@@ -690,41 +785,43 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
           ]
         : [];
 
+    const domeColor = isOvercharged
+      ? '#F59E0B'
+      : baseStage >= 4
+      ? '#818CF8'
+      : '#38BDF8';
+
     return (
       <Svg width={boxSize} height={boxSize} viewBox={`0 0 ${boxSize} ${boxSize}`}>
         <Defs>
           <RadialGradient id="safeFieldGrad" cx="50%" cy="50%" rx="50%" ry="50%">
             <Stop
               offset="0%"
-              stopColor="#38BDF8"
-              stopOpacity={playerInSafeZone ? '0.03' : '0.01'}
+              stopColor={domeColor}
+              stopOpacity={playerInSafeZone ? '0.04' : '0.01'}
             />
             <Stop
               offset="80%"
-              stopColor="#38BDF8"
-              stopOpacity={playerInSafeZone ? '0.12' : '0.05'}
+              stopColor={domeColor}
+              stopOpacity={playerInSafeZone ? '0.13' : '0.05'}
             />
             <Stop
               offset="100%"
-              stopColor="#7DD3FC"
-              stopOpacity={playerInSafeZone ? '0.36' : '0.2'}
+              stopColor={domeColor}
+              stopOpacity={playerInSafeZone ? '0.38' : '0.22'}
             />
           </RadialGradient>
         </Defs>
 
-        {/* Protective Watchtower Dome (No dashed schematic lines) */}
         {safeR > 0 && (
           <Circle
             cx={cx}
             cy={cy}
             r={safeR}
             fill="url(#safeFieldGrad)"
-            stroke={
-              playerInSafeZone
-                ? 'rgba(125, 211, 252, 0.85)'
-                : 'rgba(56, 189, 248, 0.45)'
-            }
-            strokeWidth={3}
+            stroke={domeColor}
+            strokeOpacity={playerInSafeZone ? 0.85 : 0.48}
+            strokeWidth={baseStage >= 4 ? 3.8 : 3}
           />
         )}
 
@@ -767,10 +864,9 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
           />
         </G>
 
-        {/* Stage 3: Military Village Buildings (Garrison & Armory Forge) */}
+        {/* Stage 3 & 4: Military Village / Citadel Buildings */}
         {baseStage >= 3 && (
           <>
-            {/* Left Garrison Building */}
             <G>
               <Ellipse
                 cx={cx - 82}
@@ -785,13 +881,13 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
                 width={44}
                 height={52}
                 rx={4}
-                fill="#78350F"
+                fill={baseStage >= 4 ? '#334155' : '#78350F'}
                 stroke="#111827"
                 strokeWidth={2}
               />
               <Polygon
                 points={`${cx - 108},${cy - 26} ${cx - 82},${cy - 45} ${cx - 56},${cy - 26}`}
-                fill="#991B1B"
+                fill={baseStage >= 4 ? '#4F46E5' : '#991B1B'}
                 stroke="#111827"
                 strokeWidth={2}
               />
@@ -817,7 +913,6 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
               />
             </G>
 
-            {/* Right Armory Building */}
             <G>
               <Ellipse
                 cx={cx + 82}
@@ -838,7 +933,7 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
               />
               <Polygon
                 points={`${cx + 56},${cy - 26} ${cx + 82},${cy - 45} ${cx + 108},${cy - 26}`}
-                fill="#1E3A8A"
+                fill={baseStage >= 4 ? '#0284C7' : '#1E3A8A'}
                 stroke="#111827"
                 strokeWidth={2}
               />
@@ -864,7 +959,7 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
           </>
         )}
 
-        {/* Stage 1+: Painted 2.5D Timber & Iron Watchtower in Center */}
+        {/* Stage 1+: Painted 2.5D Timber & Iron Watchtower / Citadel Spire */}
         {baseStage >= 1 && (
           <G>
             <Ellipse
@@ -874,29 +969,26 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
               ry={12}
               fill="rgba(0,0,0,0.52)"
             />
-            {/* Sandbag Ring at Watchtower Base */}
             <Circle
               cx={cx}
               cy={cy + 6}
               r={26}
-              fill="#B45309"
+              fill={baseStage >= 4 ? '#334155' : '#B45309'}
               stroke="#111827"
               strokeWidth={2}
             />
-            {/* Timber Legs */}
             <Polygon
               points={`${cx - 24},${cy + 14} ${cx - 17},${cy + 14} ${cx - 12},${cy - 24} ${cx - 18},${cy - 24}`}
-              fill="#78350F"
+              fill={baseStage >= 4 ? '#475569' : '#78350F'}
               stroke="#111827"
               strokeWidth={1.6}
             />
             <Polygon
               points={`${cx + 24},${cy + 14} ${cx + 17},${cy + 14} ${cx + 12},${cy - 24} ${cx + 18},${cy - 24}`}
-              fill="#78350F"
+              fill={baseStage >= 4 ? '#475569' : '#78350F'}
               stroke="#111827"
               strokeWidth={1.6}
             />
-            {/* Wooden Ladder */}
             <Rect
               x={cx - 6}
               y={cy - 18}
@@ -930,22 +1022,19 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
               stroke="#D97706"
               strokeWidth={2.5}
             />
-
-            {/* Watchtower Sniper Cabin */}
             <Rect
               x={cx - 26}
               y={cy - 40}
               width={52}
               height={24}
               rx={5}
-              fill="#78350F"
+              fill={baseStage >= 4 ? '#1E293B' : '#78350F'}
               stroke="#111827"
               strokeWidth={2}
             />
-            {/* Shingled Roof */}
             <Polygon
               points={`${cx - 32},${cy - 38} ${cx},${cy - 58} ${cx + 32},${cy - 38}`}
-              fill="#B45309"
+              fill={baseStage >= 4 ? '#4F46E5' : '#B45309'}
               stroke="#111827"
               strokeWidth={2}
             />
@@ -953,7 +1042,7 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
               cx={cx}
               cy={cy - 44}
               r={4.5}
-              fill="#FEF08A"
+              fill={baseStage >= 4 ? '#38BDF8' : '#FEF08A'}
               stroke="#111827"
               strokeWidth={1.4}
             />
@@ -988,7 +1077,7 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
                   width={17}
                   height={3.5}
                   rx={1}
-                  fill="#CBD5E1"
+                  fill={isOvercharged ? '#FDE047' : '#CBD5E1'}
                   stroke="#111827"
                   strokeWidth={1.2}
                 />
@@ -998,7 +1087,7 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
                   width={17}
                   height={3.5}
                   rx={1}
-                  fill="#CBD5E1"
+                  fill={isOvercharged ? '#FDE047' : '#CBD5E1'}
                   stroke="#111827"
                   strokeWidth={1.2}
                 />
@@ -1012,7 +1101,12 @@ export const BaseCompoundSvg: React.FC<BaseCompoundSvgProps> = React.memo(
                   stroke="#111827"
                   strokeWidth={1.8}
                 />
-                <Circle cx={tx} cy={ty} r={4} fill="#F59E0B" />
+                <Circle
+                  cx={tx}
+                  cy={ty}
+                  r={4}
+                  fill={isOvercharged ? '#38BDF8' : '#F59E0B'}
+                />
               </G>
             </G>
           );

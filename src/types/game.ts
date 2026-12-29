@@ -32,7 +32,7 @@ export interface SkillTreeState {
   regenLevel: number;
 }
 
-export type BaseStageId = 0 | 1 | 2 | 3;
+export type BaseStageId = 0 | 1 | 2 | 3 | 4;
 
 export interface BaseStageDef {
   stage: BaseStageId;
@@ -47,7 +47,13 @@ export interface BaseStageDef {
   turretFireMs: number;
 }
 
-export type ZombieType = 'walker' | 'runner' | 'armored' | 'boss';
+export type ZombieType =
+  | 'walker'
+  | 'runner'
+  | 'armored'
+  | 'spitter'
+  | 'exploder'
+  | 'boss';
 
 export interface ZombieEntity {
   id: string;
@@ -66,6 +72,8 @@ export interface ZombieEntity {
   walkPhase: number;
   hitFlash: number;
   attackCooldown: number;
+  rangedCooldown?: number;
+  isBounty?: boolean;
 }
 
 export interface BulletEntity {
@@ -79,6 +87,77 @@ export interface BulletEntity {
   life: number;
   color: string;
   fromTurret?: boolean;
+  fromEnemy?: boolean;
+  explosive?: boolean;
+}
+
+export interface ExplosiveBarrel {
+  id: string;
+  x: number;
+  y: number;
+  hp: number;
+  maxHp: number;
+  hitFlash: number;
+}
+
+export interface ParticleEntity {
+  id: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  color: string;
+  alpha: number;
+  decay: number;
+}
+
+export interface ShockwaveRing {
+  id: string;
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  color: string;
+  alpha: number;
+}
+
+export interface DashGhost {
+  id: string;
+  x: number;
+  y: number;
+  alpha: number;
+}
+
+export interface ArtilleryStrike {
+  id: string;
+  x: number;
+  y: number;
+  radius: number;
+  timer: number;
+  maxTimer: number;
+}
+
+export type RandomEventType =
+  | 'airdrop'
+  | 'blood_moon'
+  | 'bounty'
+  | 'artillery'
+  | 'overcharge'
+  | 'barrel_convoy';
+
+export interface ActiveRandomEvent {
+  id: string;
+  type: RandomEventType;
+  title: string;
+  subtitle: string;
+  accentColor: string;
+  timeLeftMs: number;
+  maxDurationMs: number;
+  targetX?: number;
+  targetY?: number;
+  captureProgress?: number; // 0..1 for airdrop or power cell
+  bountyZombieId?: string;
 }
 
 export interface LootDrop {
@@ -87,6 +166,7 @@ export interface LootDrop {
   y: number;
   cash: number;
   scrap: number;
+  medkit?: boolean;
   life: number;
 }
 
@@ -110,12 +190,15 @@ export interface GameSettings {
   hapticsEnabled: boolean;
   gyroEnabled: boolean;
   showDamageNumbers: boolean;
+  autoWaveFlow: boolean;
   joystickSensitivity: number;
 }
 
 export interface SaveGameData {
   hasActiveSave: boolean;
   wave: number;
+  bestWave: number;
+  eventsCompleted: number;
   cash: number;
   scrap: number;
   totalKills: number;
